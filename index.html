@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chernaya Zvezda — Dossiers Individuels</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red: #B01C1C;
+  --red-bright: #D42B2B;
+  --red-glow: rgba(176,28,28,0.22);
+  --gold: #A07840;
+  --gold-light: #C8A060;
+  --bg: #060608;
+  --bg2: #0C0C10;
+  --bg3: #111116;
+  --bg4: #18181F;
+  --bg5: #1E1E26;
+  --border: rgba(255,255,255,0.05);
+  --border2: rgba(255,255,255,0.10);
+  --border3: rgba(176,28,28,0.3);
+  --text: #DDD8D0;
+  --text2: #7A7670;
+  --text3: #3C3A38;
+  --display: 'Bebas Neue', sans-serif;
+  --serif: 'Playfair Display', serif;
+  --mono: 'Space Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.7;
+  overflow-x: hidden;
+  cursor: crosshair;
+}
+
+/* ────────── GRAIN OVERLAY ────────── */
+.grain {
+  position: fixed; inset: 0; z-index: 9990; pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+  animation: grainShift 0.5s steps(1) infinite;
+}
+@keyframes grainShift {
+  0%   { transform: translate(0,0); }
+  10%  { transform: translate(-3%,-3%); }
+  20%  { transform: translate(3%,3%); }
+  30%  { transform: translate(-4%,2%); }
+  40%  { transform: translate(2%,-4%); }
+  50%  { transform: translate(-2%,3%); }
+  60%  { transform: translate(3%,-2%); }
+  70%  { transform: translate(-3%,4%); }
+  80%  { transform: translate(4%,-3%); }
+  90%  { transform: translate(-4%,4%); }
+  100% { transform: translate(3%,-4%); }
+}
+
+/* ────────── SCANLINES ────────── */
+.scanlines {
+  position: fixed; inset: 0; z-index: 9989; pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0px,
+    transparent 3px,
+    rgba(0,0,0,0.04) 3px,
+    rgba(0,0,0,0.04) 4px
+  );
+}
+
+/* ────────── BOOT SCREEN ────────── */
+#boot {
+  position: fixed; inset: 0; z-index: 9999;
+  background: #000;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 2rem;
+  font-family: var(--mono);
+}
+
+.boot-star {
+  width: 80px; height: 80px;
+  margin-bottom: 2rem;
+  opacity: 0;
+  animation: bootStarIn 0.6s 0.2s ease forwards;
+}
+@keyframes bootStarIn {
+  from { opacity: 0; transform: scale(0.5) rotate(-30deg); }
+  to   { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+#boot .logo-text {
+  font-family: var(--display);
+  font-size: clamp(36px, 6vw, 72px);
+  letter-spacing: 0.18em;
+  color: var(--red);
+  text-transform: uppercase;
+  margin-bottom: 0.1em;
+  opacity: 0;
+  animation: fadeUp 0.5s 0.5s ease forwards;
+}
+#boot .sub {
+  font-size: 10px;
+  letter-spacing: 0.5em;
+  color: var(--text3);
+  margin-bottom: 3rem;
+  text-transform: uppercase;
+  opacity: 0;
+  animation: fadeUp 0.5s 0.7s ease forwards;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+#boot-log {
+  width: min(560px, 90vw);
+  font-size: 11px;
+  color: var(--text3);
+  line-height: 2.2;
+  margin-bottom: 2rem;
+  min-height: 200px;
+}
+#boot-log .line { display: block; opacity: 0; transform: translateX(-6px); transition: opacity 0.3s, transform 0.3s; }
+#boot-log .line.show { opacity: 1; transform: translateX(0); }
+#boot-log .ok { color: var(--red); }
+#boot-log .cursor { display: inline-block; width: 8px; height: 13px; background: var(--red); animation: blink 0.7s step-end infinite; vertical-align: middle; margin-left: 4px; }
+@keyframes blink { 50% { opacity: 0; } }
+
+.boot-progress-wrap {
+  width: min(560px, 90vw);
+  margin-bottom: 0.8rem;
+}
+.boot-progress-label {
+  display: flex; justify-content: space-between;
+  font-size: 9px; letter-spacing: 0.3em; color: var(--text3);
+  text-transform: uppercase; margin-bottom: 6px;
+}
+#boot-bar-wrap {
+  width: 100%; height: 1px;
+  background: #1A1A1F;
+  position: relative;
+}
+#boot-bar {
+  height: 100%; width: 0%;
+  background: var(--red);
+  transition: width 0.08s linear;
+  position: relative;
+}
+#boot-bar::after {
+  content: '';
+  position: absolute; right: 0; top: -2px;
+  width: 4px; height: 5px;
+  background: var(--red-bright);
+  box-shadow: 0 0 8px var(--red-bright), 0 0 20px var(--red-glow);
+}
+
+#boot.done { animation: bootFadeOut 1s 0.4s ease forwards; }
+@keyframes bootFadeOut { to { opacity: 0; pointer-events: none; } }
+
+/* ────────── NAV ────────── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  background: rgba(6,6,8,0.95);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 2.5rem;
+  height: 60px;
+}
+nav::after {
+  content: '';
+  position: absolute; bottom: -1px; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--red), transparent);
+  opacity: 0.3;
+}
+
+.nav-brand {
+  font-family: var(--display);
+  font-size: 22px;
+  letter-spacing: 0.22em;
+  color: var(--text);
+  text-transform: uppercase;
+  display: flex; align-items: center; gap: 12px;
+}
+.nav-brand-star {
+  width: 18px; height: 18px; flex-shrink: 0;
+}
+.nav-brand span {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.3em;
+  color: var(--text3);
+  font-weight: 400;
+  border-left: 1px solid var(--border2);
+  padding-left: 12px;
+  margin-left: 4px;
+}
+
+.nav-links {
+  display: flex; gap: 0; list-style: none;
+  overflow-x: auto; scrollbar-width: none;
+}
+.nav-links::-webkit-scrollbar { display: none; }
+.nav-links li a {
+  display: block;
+  padding: 0 16px;
+  height: 60px; line-height: 60px;
+  font-family: var(--mono);
+  font-size: 10px; letter-spacing: 0.18em;
+  color: var(--text3);
+  text-decoration: none; text-transform: uppercase;
+  transition: color 0.2s;
+  border-bottom: 1px solid transparent;
+  white-space: nowrap; cursor: crosshair;
+}
+.nav-links li a:hover, .nav-links li a.active {
+  color: var(--text);
+  border-bottom-color: var(--red);
+}
+.nav-badge {
+  font-family: var(--mono);
+  font-size: 8px;
+  color: var(--red);
+  letter-spacing: 0.2em;
+  margin-left: 16px;
+  text-transform: uppercase;
+  animation: badgePulse 3s ease infinite;
+  align-self: center;
+}
+@keyframes badgePulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* ────────── HERO ────────── */
+#hero {
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center;
+  padding: 8rem 2rem 5rem;
+  position: relative; overflow: hidden;
+}
+
+.hero-bg-pattern {
+  position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(176,28,28,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(176,28,28,0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black, transparent);
+}
+
+.hero-vignette {
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse 70% 70% at 50% 50%, transparent 40%, var(--bg) 100%);
+}
+
+.hero-red-glow {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 600px; height: 600px;
+  background: radial-gradient(ellipse, rgba(176,28,28,0.07) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.hero-eyebrow {
+  font-family: var(--mono);
+  font-size: 9px; letter-spacing: 0.5em;
+  color: var(--red); text-transform: uppercase;
+  margin-bottom: 2.5rem;
+  opacity: 0; animation: fadeUp 0.6s 0.2s ease forwards;
+}
+
+.hero-star-large {
+  width: 64px; height: 64px;
+  margin-bottom: 2rem;
+  opacity: 0; animation: starReveal 1s 0.4s ease forwards;
+}
+@keyframes starReveal {
+  0%   { opacity: 0; transform: rotate(-60deg) scale(0.5); }
+  60%  { opacity: 1; transform: rotate(5deg) scale(1.05); }
+  100% { opacity: 1; transform: rotate(0deg) scale(1); }
+}
+
+.hero-title {
+  font-family: var(--display);
+  font-size: clamp(56px, 12vw, 140px);
+  letter-spacing: 0.06em;
+  line-height: 0.92;
+  color: var(--text);
+  text-transform: uppercase;
+  margin-bottom: 0.15em;
+  opacity: 0; animation: fadeUp 0.8s 0.6s ease forwards;
+  position: relative;
+}
+.hero-title-ru {
+  font-family: var(--display);
+  font-size: clamp(20px, 4vw, 44px);
+  letter-spacing: 0.12em;
+  color: var(--red);
+  text-transform: uppercase;
+  margin-bottom: 2rem;
+  opacity: 0; animation: fadeUp 0.6s 0.9s ease forwards;
+}
+
+.hero-rule {
+  width: 240px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--red), transparent);
+  margin: 0 auto 2rem;
+  opacity: 0; animation: ruleIn 0.8s 1s ease forwards;
+}
+@keyframes ruleIn {
+  from { opacity: 0; width: 0; }
+  to   { opacity: 1; width: 240px; }
+}
+
+.hero-sub {
+  font-family: var(--mono);
+  font-size: 11px; color: var(--text2);
+  letter-spacing: 0.3em; text-transform: uppercase;
+  margin-bottom: 3.5rem;
+  opacity: 0; animation: fadeUp 0.6s 1.1s ease forwards;
+}
+
+.hero-meta {
+  display: flex; gap: 4rem; justify-content: center;
+  margin-bottom: 4rem;
+  opacity: 0; animation: fadeUp 0.6s 1.2s ease forwards;
+}
+.hero-meta-item { text-align: center; }
+.hero-meta-num {
+  font-family: var(--display);
+  font-size: 42px; letter-spacing: 0.08em;
+  color: var(--red); line-height: 1;
+  margin-bottom: 4px;
+}
+.hero-meta-label {
+  font-family: var(--mono);
+  font-size: 8px; letter-spacing: 0.35em;
+  color: var(--text3); text-transform: uppercase;
+}
+
+/* ── Hero grid ── */
+.hero-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  max-width: 780px; width: 100%;
+  background: var(--border);
+  border: 1px solid var(--border);
+  opacity: 0; animation: fadeUp 0.6s 1.4s ease forwards;
+}
+.hero-grid-item {
+  background: var(--bg2);
+  padding: 1.4rem 1.2rem;
+  text-decoration: none; cursor: crosshair;
+  transition: background 0.25s;
+  position: relative; overflow: hidden;
+  text-align: left;
+}
+.hero-grid-item::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(176,28,28,0.08), transparent);
+  opacity: 0; transition: opacity 0.3s;
+}
+.hero-grid-item:hover { background: var(--bg3); }
+.hero-grid-item:hover::before { opacity: 1; }
+.hg-num {
+  font-family: var(--mono);
+  font-size: 8px; color: var(--text3); letter-spacing: 0.3em;
+  text-transform: uppercase; margin-bottom: 5px;
+}
+.hg-name {
+  font-family: var(--display);
+  font-size: 20px; letter-spacing: 0.08em;
+  color: var(--text); margin-bottom: 3px;
+  text-transform: uppercase;
+}
+.hg-role {
+  font-family: var(--mono);
+  font-size: 9px; color: var(--red); letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+/* ────────── SECTION WRAPPER ────────── */
+.section {
+  padding: 7rem 2rem;
+  max-width: 1000px; margin: 0 auto;
+}
+.section-eyebrow {
+  font-family: var(--mono);
+  font-size: 9px; letter-spacing: 0.45em;
+  color: var(--red); text-transform: uppercase;
+  margin-bottom: 0.6rem;
+  display: flex; align-items: center; gap: 12px;
+}
+.section-eyebrow::before {
+  content: ''; display: inline-block;
+  width: 20px; height: 1px; background: var(--red);
+}
+.section-title {
+  font-family: var(--display);
+  font-size: clamp(36px, 6vw, 72px);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text);
+  margin-bottom: 0.8rem; line-height: 1;
+}
+.section-sub {
+  font-family: var(--mono);
+  font-size: 11px; color: var(--text3);
+  letter-spacing: 0.2em; text-transform: uppercase;
+  margin-bottom: 3rem;
+}
+
+.divider {
+  height: 1px;
+  background: linear-gradient(90deg, var(--red) 0%, rgba(176,28,28,0.2) 40%, transparent 100%);
+  margin: 2rem 0 3rem;
+}
+
+/* ────────── MEMBER CARDS ────────── */
+.members-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+}
+
+.member-card {
+  background: var(--bg2);
+  padding: 2rem;
+  cursor: crosshair; text-decoration: none;
+  transition: background 0.25s;
+  position: relative; overflow: hidden;
+  display: block;
+}
+.member-card::after {
+  content: '';
+  position: absolute; top: 0; left: 0; bottom: 0; width: 2px;
+  background: linear-gradient(180deg, transparent, var(--red), transparent);
+  transform: scaleY(0); transform-origin: center;
+  transition: transform 0.4s ease;
+}
+.member-card:hover { background: var(--bg3); }
+.member-card:hover::after { transform: scaleY(1); }
+
+.mc-classified {
+  position: absolute; top: 1.5rem; right: 1.5rem;
+  font-family: var(--mono); font-size: 7px;
+  letter-spacing: 0.25em; color: var(--text3);
+  text-transform: uppercase; opacity: 0;
+  transition: opacity 0.3s;
+}
+.member-card:hover .mc-classified { opacity: 1; }
+
+.mc-id {
+  font-family: var(--mono);
+  font-size: 8px; color: var(--text3);
+  letter-spacing: 0.3em; text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.mc-name {
+  font-family: var(--display);
+  font-size: 28px; letter-spacing: 0.06em;
+  color: var(--text); text-transform: uppercase;
+  margin-bottom: 4px; line-height: 1;
+}
+.mc-tagline {
+  font-family: var(--serif);
+  font-size: 12px; font-style: italic;
+  color: var(--red); margin-bottom: 16px;
+}
+.mc-tags {
+  display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 16px;
+}
+.mc-tag {
+  font-family: var(--mono);
+  font-size: 8px; letter-spacing: 0.15em;
+  padding: 3px 8px;
+  border: 1px solid rgba(176,28,28,0.25);
+  color: var(--red);
+  background: rgba(176,28,28,0.04);
+  text-transform: uppercase;
+}
+.mc-role {
+  font-family: var(--mono);
+  font-size: 9px; color: var(--text3);
+  letter-spacing: 0.18em; text-transform: uppercase;
+  border-top: 1px solid var(--border);
+  padding-top: 12px; margin-top: 4px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.mc-arrow { color: var(--red); transition: transform 0.2s; }
+.member-card:hover .mc-arrow { transform: translateX(5px); }
+
+/* ────────── DOSSIER PAGE ────────── */
+.dossier { display: none; }
+.dossier.active { display: block; animation: dossierIn 0.5s ease; }
+@keyframes dossierIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.dossier-hero {
+  padding: 7rem 2.5rem 4rem;
+  max-width: 960px; margin: 0 auto;
+  position: relative;
+}
+.dossier-hero::after {
+  content: '';
+  position: absolute; bottom: 0; left: 2.5rem; right: 2.5rem;
+  height: 1px;
+  background: linear-gradient(90deg, var(--red), transparent);
+}
+
+.back-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 18px;
+  border: 1px solid var(--border2);
+  background: transparent;
+  color: var(--text3);
+  font-family: var(--mono); font-size: 10px;
+  letter-spacing: 0.2em; text-transform: uppercase;
+  cursor: crosshair; transition: all 0.2s;
+  margin-bottom: 2.5rem;
+  text-decoration: none;
+}
+.back-btn:hover {
+  color: var(--text); border-color: var(--red);
+  background: rgba(176,28,28,0.05);
+}
+
+.dossier-id {
+  font-family: var(--mono);
+  font-size: 9px; letter-spacing: 0.4em;
+  color: var(--text3); text-transform: uppercase;
+  margin-bottom: 0.8rem;
+}
+.dossier-name {
+  font-family: var(--display);
+  font-size: clamp(44px, 9vw, 100px);
+  letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--text); line-height: 0.9;
+  margin-bottom: 0.2em;
+}
+.dossier-role {
+  font-family: var(--mono);
+  font-size: 11px; color: var(--red);
+  letter-spacing: 0.25em; text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+.dossier-tagline {
+  font-family: var(--serif);
+  font-size: 22px; font-style: italic;
+  color: var(--text2); margin-bottom: 2rem;
+}
+
+.dossier-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 2.5rem; }
+.d-tag {
+  font-family: var(--mono);
+  font-size: 9px; letter-spacing: 0.18em;
+  padding: 5px 14px;
+  border: 1px solid rgba(176,28,28,0.35);
+  color: var(--red);
+  background: rgba(176,28,28,0.05);
+  text-transform: uppercase;
+}
+
+.id-table {
+  width: 100%; border-collapse: collapse;
+  font-family: var(--mono); font-size: 11px;
+  margin: 2.5rem 0;
+  border: 1px solid var(--border);
+}
+.id-table tr { border-bottom: 1px solid var(--border); }
+.id-table tr:last-child { border-bottom: none; }
+.id-table td { padding: 12px 16px; vertical-align: top; }
+.id-table td:first-child {
+  font-size: 9px; letter-spacing: 0.25em;
+  color: var(--text3); text-transform: uppercase;
+  width: 28%; padding-left: 16px;
+  background: rgba(176,28,28,0.02);
+  border-right: 1px solid var(--border);
+}
+.id-table td:last-child { color: var(--text2); }
+.id-table tr:hover td { background: rgba(176,28,28,0.03); }
+
+.dossier-body {
+  max-width: 960px; margin: 0 auto;
+  padding: 4rem 2.5rem 6rem;
+}
+
+.section-label-sm {
+  font-family: var(--mono);
+  font-size: 9px; letter-spacing: 0.45em;
+  color: var(--red); text-transform: uppercase;
+  margin-bottom: 0.4rem;
+  display: flex; align-items: center; gap: 10px;
+}
+.section-label-sm::before {
+  content: ''; display: inline-block;
+  width: 14px; height: 1px; background: var(--red);
+}
+
+.d-section-head {
+  font-family: var(--display);
+  font-size: 20px; letter-spacing: 0.12em;
+  color: var(--text); text-transform: uppercase;
+  margin: 3rem 0 1rem;
+  border-left: 2px solid var(--red);
+  padding-left: 16px;
+}
+
+.d-body-text {
+  font-family: var(--mono);
+  color: var(--text2); font-size: 12px;
+  line-height: 2; margin-bottom: 1.2rem;
+  max-width: 780px;
+}
+
+.d-quote {
+  position: relative;
+  margin: 2rem 0;
+  padding: 1.5rem 2rem 1.5rem 3rem;
+  background: rgba(176,28,28,0.04);
+  border: 1px solid rgba(176,28,28,0.15);
+}
+.d-quote::before {
+  content: '"';
+  position: absolute; left: 1rem; top: 0.5rem;
+  font-family: var(--display);
+  font-size: 60px; color: rgba(176,28,28,0.25);
+  line-height: 1;
+}
+.d-quote p {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 15px; color: var(--text);
+  line-height: 1.8;
+}
+
+.objectives-title {
+  font-family: var(--display);
+  font-size: 18px; letter-spacing: 0.12em;
+  color: var(--text); text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+.objectives-grid {
+  display: flex; flex-direction: column; gap: 0;
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.obj-item {
+  padding: 14px 20px 14px 16px;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--mono); font-size: 11px;
+  color: var(--text2); line-height: 1.6;
+  display: flex; align-items: baseline; gap: 14px;
+  transition: background 0.2s, color 0.2s;
+  cursor: crosshair;
+}
+.obj-item:last-child { border-bottom: none; }
+.obj-item:hover { background: var(--bg3); color: var(--text); }
+.obj-num {
+  font-size: 9px; color: var(--text3); letter-spacing: 0.2em;
+  flex-shrink: 0; min-width: 24px; font-style: normal;
+  padding-top: 2px;
+}
+
+/* ────────── CLASSIFICATION BANNER ────────── */
+.classif-banner {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: rgba(6,6,8,0.97);
+  border-top: 1px solid rgba(176,28,28,0.2);
+  padding: 7px 2rem;
+  font-family: var(--mono); font-size: 8px;
+  letter-spacing: 0.3em; color: var(--text3);
+  text-transform: uppercase; text-align: center; z-index: 200;
+}
+.classif-banner em { color: var(--red); font-style: normal; }
+.classif-dot {
+  display: inline-block; width: 5px; height: 5px;
+  background: var(--red); border-radius: 50%;
+  margin: 0 8px; vertical-align: middle;
+  animation: badgePulse 2s ease infinite;
+}
+
+/* ────────── VIEWS ────────── */
+#view-index { display: block; }
+#view-member { display: none; }
+
+/* ────────── RESPONSIVE ────────── */
+@media (max-width: 640px) {
+  .nav-links li a { padding: 0 10px; font-size: 9px; }
+  .hero-grid { grid-template-columns: repeat(2, 1fr); }
+  .hero-meta { gap: 2rem; }
+  nav { padding: 0 1.2rem; }
+  .dossier-hero { padding: 6rem 1.2rem 3rem; }
+  .dossier-body { padding: 3rem 1.2rem 5rem; }
+  .section { padding: 5rem 1.2rem; }
+}
+
+/* ────────── SCROLL ANIMATIONS ────────── */
+.reveal {
+  opacity: 0; transform: translateY(20px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.visible {
+  opacity: 1; transform: translateY(0);
+}
+
+/* ────────── GLITCH on hover for name ────────── */
+.dossier-name {
+  position: relative;
+}
+</style>
+</head>
+<body>
+
+<div class="grain"></div>
+<div class="scanlines"></div>
+
+<!-- ═══════════════════════════════ -->
+<!-- BOOT SCREEN                    -->
+<!-- ═══════════════════════════════ -->
+<div id="boot">
+  <svg class="boot-star" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <polygon points="40,4 49,28 74,28 54,44 61,68 40,54 19,68 26,44 6,28 31,28" fill="none" stroke="#B01C1C" stroke-width="1.5"/>
+    <polygon points="40,16 46,32 63,32 50,42 55,58 40,49 25,58 30,42 17,32 34,32" fill="rgba(176,28,28,0.12)" stroke="#B01C1C" stroke-width="0.5"/>
+  </svg>
+  <div class="logo-text">Chernaya Zvezda</div>
+  <div class="sub">Dossiers Confidentiels — Cercle Interne — Niveau Alpha</div>
+  <div id="boot-log">
+    <span class="line" data-delay="0"><span style="color:#3C3A38">&gt;</span> INIT — Protocole d'authentification niveau Alpha<span class="cursor"></span></span>
+    <span class="line" data-delay="400"><span style="color:#3C3A38">&gt;</span> Vérification empreinte numérique... <span class="ok">[ VALIDÉ ]</span></span>
+    <span class="line" data-delay="800"><span style="color:#3C3A38">&gt;</span> Tunnel chiffré AES-512 établi... <span class="ok">[ ACTIF ]</span></span>
+    <span class="line" data-delay="1150"><span style="color:#3C3A38">&gt;</span> Identité confirmée — Vnutrenniy Krug... <span class="ok">[ AUTORISÉ ]</span></span>
+    <span class="line" data-delay="1500"><span style="color:#3C3A38">&gt;</span> Chargement dossiers individuels — 6 entrées...</span>
+    <span class="line" data-delay="1850"><span style="color:#3C3A38">&gt;</span> Classification Tier-II accordée... <span class="ok">[ OK ]</span></span>
+    <span class="line" data-delay="2200"><span style="color:#5C3838">&gt;</span> AVERTISSEMENT — Diffusion extérieure punie de sanctions.</span>
+    <span class="line" data-delay="2600"><span style="color:#3C3A38">&gt;</span> Тень защищает звезду. Bienvenue, Zvezda.</span>
+  </div>
+  <div class="boot-progress-wrap">
+    <div class="boot-progress-label">
+      <span>Accès au système</span>
+      <span id="boot-pct">0%</span>
+    </div>
+    <div id="boot-bar-wrap"><div id="boot-bar"></div></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ -->
+<!-- NAV                            -->
+<!-- ═══════════════════════════════ -->
+<nav>
+  <div class="nav-brand">
+    <svg class="nav-brand-star" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="10,1 12.5,7 19,7 14,11 16,17.5 10,13.5 4,17.5 6,11 1,7 7.5,7" fill="none" stroke="#B01C1C" stroke-width="1"/>
+    </svg>
+    CZ
+    <span>// Dossiers Internes</span>
+  </div>
+  <ul class="nav-links" id="nav-links">
+    <li><a href="#" onclick="showIndex();return false;" class="active" id="nav-index">Index</a></li>
+    <li><a href="#" onclick="navTo('kozlov')">Kozlov</a></li>
+    <li><a href="#" onclick="navTo('volkov')">Volkov</a></li>
+    <li><a href="#" onclick="navTo('makarov')">Makarov</a></li>
+    <li><a href="#" onclick="navTo('tarasov')">Tarasov</a></li>
+    <li><a href="#" onclick="navTo('karpov')">Karpov</a></li>
+    <li><a href="#" onclick="navTo('adov')">Adov</a></li>
+    <span class="nav-badge">Confidentiel</span>
+  </ul>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- VIEW : INDEX                                       -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div id="view-index">
+
+  <section id="hero">
+    <div class="hero-bg-pattern"></div>
+    <div class="hero-red-glow"></div>
+    <div class="hero-vignette"></div>
+
+    <div class="hero-eyebrow">Dossier N°001 — Vnutrenniy Krug — Usage Interne Uniquement</div>
+
+    <svg class="hero-star-large" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="32,3 39,22 59,22 44,35 50,54 32,42 14,54 20,35 5,22 25,22" fill="rgba(176,28,28,0.08)" stroke="#B01C1C" stroke-width="1.2"/>
+      <polygon points="32,12 37,26 52,26 40,35 44,49 32,41 20,49 24,35 12,26 27,26" fill="rgba(176,28,28,0.06)" stroke="rgba(176,28,28,0.4)" stroke-width="0.6"/>
+    </svg>
+
+    <h1 class="hero-title">Chernaya<br>Zvezda</h1>
+    <div class="hero-title-ru">Чёрная Звезда</div>
+
+    <div class="hero-rule"></div>
+
+    <p class="hero-sub">L'Étoile Noire · Los Santos · 2024</p>
+
+    <div class="hero-meta">
+      <div class="hero-meta-item">
+        <div class="hero-meta-num">6</div>
+        <div class="hero-meta-label">Fondateurs</div>
+      </div>
+      <div class="hero-meta-item">
+        <div class="hero-meta-num">II</div>
+        <div class="hero-meta-label">Classification</div>
+      </div>
+      <div class="hero-meta-item">
+        <div class="hero-meta-num">2024</div>
+        <div class="hero-meta-label">Fondation</div>
+      </div>
+    </div>
+
+    <div class="hero-grid">
+      <div class="hero-grid-item" onclick="navTo('kozlov')">
+        <div class="hg-num">ID-001 · PAKHAN</div>
+        <div class="hg-name">Sergei Kozlov</div>
+        <div class="hg-role">◈ L'Architecte</div>
+      </div>
+      <div class="hero-grid-item" onclick="navTo('volkov')">
+        <div class="hg-num">ID-002 · SOVIETNIK</div>
+        <div class="hg-name">Ivar Volkov</div>
+        <div class="hg-role">◆ L'Ombre</div>
+      </div>
+      <div class="hero-grid-item" onclick="navTo('makarov')">
+        <div class="hg-num">ID-003 · BRIGADIR</div>
+        <div class="hg-name">Youri Makarov</div>
+        <div class="hg-role">◉ La Machine</div>
+      </div>
+      <div class="hero-grid-item" onclick="navTo('tarasov')">
+        <div class="hg-num">ID-004 · FINANSIST</div>
+        <div class="hg-name">Oleg Tarasov</div>
+        <div class="hg-role">◐ L'Architecte Financier</div>
+      </div>
+      <div class="hero-grid-item" onclick="navTo('karpov')">
+        <div class="hg-num">ID-005 · BOYEVIK</div>
+        <div class="hg-name">Kirill Karpov</div>
+        <div class="hg-role">⬡ Le Bouclier</div>
+      </div>
+      <div class="hero-grid-item" onclick="navTo('adov')">
+        <div class="hg-num">ID-006 · BOYEVIK</div>
+        <div class="hg-name">Budimir Adov</div>
+        <div class="hg-role">◑ Le Caméléon</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section reveal">
+    <div class="section-eyebrow">Dossiers Individuels</div>
+    <h2 class="section-title">Vnutrenniy<br>Krug</h2>
+    <p class="section-sub">Cercle Interne — 6 Membres — Classification Tier-II</p>
+    <div class="divider"></div>
+
+    <div class="members-grid">
+
+      <a class="member-card reveal" onclick="navTo('kozlov')">
+        <div class="mc-classified">Accès restreint</div>
+        <div class="mc-id">ID-001 · PAKHAN · TIER-I</div>
+        <div class="mc-name">Sergei Kozlov</div>
+        <div class="mc-tagline">« L'Architecte »</div>
+        <div class="mc-tags">
+          <span class="mc-tag">Sang-froid</span>
+          <span class="mc-tag">Visionnaire</span>
+          <span class="mc-tag">Stratège</span>
+          <span class="mc-tag">Manipulateur froid</span>
+        </div>
+        <div class="mc-role">Pakhan — Direction absolue <span class="mc-arrow">→</span></div>
+      </a>
+
+      <a class="member-card reveal" onclick="navTo('volkov')">
+        <div class="mc-classified">Accès restreint</div>
+        <div class="mc-id">ID-002 · SOVIETNIK · TIER-II</div>
+        <div class="mc-name">Ivar Volkov</div>
+        <div class="mc-tagline">« L'Ombre »</div>
+        <div class="mc-tags">
+          <span class="mc-tag">Discret</span>
+          <span class="mc-tag">Intuitif</span>
+          <span class="mc-tag">Analytique</span>
+          <span class="mc-tag">Paranoïaque méthodique</span>
+        </div>
+        <div class="mc-role">Conseiller & Renseignement <span class="mc-arrow">→</span></div>
+      </a>
+
+      <a class="member-card reveal" onclick="navTo('makarov')">
+        <div class="mc-classified">Accès restreint</div>
+        <div class="mc-id">ID-003 · BRIGADIR · TIER-II</div>
+        <div class="mc-name">Youri Makarov</div>
+        <div class="mc-tagline">« La Machine »</div>
+        <div class="mc-tags">
+          <span class="mc-tag">Méthodique</span>
+          <span class="mc-tag">Froid</span>
+          <span class="mc-tag">Pragmatique</span>
+          <span class="mc-tag">Loyal logistique</span>
+        </div>
+        <div class="mc-role">Chef Opérationnel <span class="mc-arrow">→</span></div>
+      </a>
+
+      <a class="member-card reveal" onclick="navTo('tarasov')">
+        <div class="mc-classified">Accès restreint</div>
+        <div class="mc-id">ID-004 · FINANSIST · TIER-II</div>
+        <div class="mc-name">Oleg Tarasov</div>
+        <div class="mc-tagline">« L'Architecte Financier »</div>
+        <div class="mc-tags">
+          <span class="mc-tag">Calculateur</span>
+          <span class="mc-tag">Cupide maîtrisé</span>
+          <span class="mc-tag">Créatif</span>
+          <span class="mc-tag">Discret obsessionnel</span>
+        </div>
+        <div class="mc-role">Directeur Financier <span class="mc-arrow">→</span></div>
+      </a>
+
+      <a class="member-card reveal" onclick="navTo('karpov')">
+        <div class="mc-classified">Accès restreint</div>
+        <div class="mc-id">ID-005 · BOYEVIK · TIER-II</div>
+        <div class="mc-name">Kirill Karpov</div>
+        <div class="mc-tagline">« Le Bouclier »</div>
+        <div class="mc-tags">
+          <span class="mc-tag">Impulsif</span>
+          <span class="mc-tag">Téméraire</span>
+          <span class="mc-tag">Charismatique</span>
+          <span class="mc-tag">Féroce terrain</span>
+        </div>
+        <div class="mc-role">Agent de Terrain <span class="mc-arrow">→</span></div>
+      </a>
+
+      <a class="member-card reveal" onclick="navTo('adov')">
+        <div class="mc-classified">Accès restreint</div>
+        <div class="mc-id">ID-006 · BOYEVIK · TIER-II</div>
+        <div class="mc-name">Budimir Adov</div>
+        <div class="mc-tagline">« Le Caméléon »</div>
+        <div class="mc-tags">
+          <span class="mc-tag">Sociable</span>
+          <span class="mc-tag">Charmeur</span>
+          <span class="mc-tag">Opportuniste</span>
+          <span class="mc-tag">Double-jeu polyglotte</span>
+        </div>
+        <div class="mc-role">Relations & Infiltration <span class="mc-arrow">→</span></div>
+      </a>
+
+    </div>
+  </div>
+
+</div><!-- /view-index -->
+
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- VIEW : MEMBER DOSSIER                             -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div id="view-member">
+
+  <!-- ══ KOZLOV ══ -->
+  <div class="dossier" id="d-kozlov">
+    <div class="dossier-hero">
+      <button class="back-btn" onclick="showIndex()">← Retour index</button>
+      <div class="dossier-id">ID-001 · PAKHAN · TIER-I · CHERNAYA ZVEZDA</div>
+      <h1 class="dossier-name">Sergei Kozlov</h1>
+      <div class="dossier-role">◈ Pakhan — Chef de l'Organisation</div>
+      <div class="dossier-tagline">« L'Architecte »</div>
+      <div class="dossier-tags">
+        <span class="d-tag">Sang-froid</span>
+        <span class="d-tag">Visionnaire</span>
+        <span class="d-tag">Stratège</span>
+        <span class="d-tag">Manipulateur froid</span>
+      </div>
+      <table class="id-table">
+        <tr><td>Né le</td><td>1982 — Moscou, Russie</td></tr>
+        <tr><td>Formation</td><td>Académie de Droit de l'État de Moscou — Diplôme avec mention, 2004</td></tr>
+        <tr><td>Père</td><td>Colonel du FSB</td></tr>
+        <tr><td>Mère</td><td>Avocate en droit commercial</td></tr>
+        <tr><td>Service militaire</td><td>2001–2002 — Formation complémentaire en renseignement économique</td></tr>
+        <tr><td>Couverture légale</td><td>Consultant juridique indépendant — Droit des affaires international</td></tr>
+        <tr><td>Rôle ZSG</td><td>PDG officiel — Zvezda Security Group LLC</td></tr>
+        <tr><td>Rôle Zvezda</td><td>Pakhan — Direction absolue, décisions stratégiques, accès total</td></tr>
+      </table>
+    </div>
+    <div class="dossier-body">
+      <div class="divider"></div>
+      <div class="section-label-sm">Background</div>
+
+      <div class="d-section-head">Origines & Formation</div>
+      <p class="d-body-text">Sergei Kozlov naît en 1982 dans un appartement moscovite où les codes de procédure côtoient les manuels de contre-espionnage. Fils d'un colonel du FSB et d'une avocate d'affaires, il grandit avec une conviction gravée dès l'enfance : la loi n'est pas un idéal moral, c'est un terrain de jeu pour ceux qui en maîtrisent les règles. Cette double culture — juridique et sécuritaire — forge en lui une pensée froide, stratégique, profondément cynique sur la nature du pouvoir.</p>
+      <p class="d-body-text">Brillant élève, il intègre l'Académie de Droit de l'État de Moscou et en sort diplômé avec mention en 2004. Ce qui l'attire dans le droit, ce n'est jamais la justice — c'est l'espace entre les lois. Ces zones grises où les intentions se dissolvent dans la procédure, où ce qui est illégal devient légal si l'on sait comment le présenter. Il rejoint un cabinet de conseil international spécialisé dans les restructurations d'actifs post-soviétiques, et comprend très vite que la vraie richesse se trouve dans les couloirs qui mènent aux procès, pas dans les procès eux-mêmes.</p>
+
+      <div class="d-section-head">Ascension & Réseau</div>
+      <p class="d-body-text">Entre 2010 et 2017, Kozlov monte silencieusement en puissance. Il tisse un réseau de contacts dans les ministères russes, les chambres de commerce, les cabinets d'avocats européens qui blanchissent discrètement des capitaux. Sa signature : irréprochable sur le papier, insaisissable dans les faits. C'est en 2009, lors d'un séminaire d'arbitrage à Genève, qu'il rencontre Oleg Tarasov — l'architecte financier qu'il lui manquait. La reconnaissance entre eux est immédiate, précise, animale.</p>
+      <p class="d-body-text">En 2017, une enquête anti-corruption du parquet de Moscou s'approche de plusieurs de ses clients. Kozlov n'est jamais visé — il ne l'est jamais. Mais il lit le signal : la Russie est saturée, trop connue, trop disputée. Il lui faut un nouveau théâtre d'opérations. Un endroit où les règles sont à reconstruire, où un homme de sa compétence peut poser les fondations plutôt que se battre sur celles des autres.</p>
+
+      <div class="d-quote"><p>Mon père m'a appris que le pouvoir réel ne se porte pas — il s'exerce. Un homme qui montre sa force est un homme qui doute d'elle.</p></div>
+
+      <div class="d-section-head">Le Pacte & Los Santos</div>
+      <p class="d-body-text">En 2018, Kozlov quitte Moscou avec une valise, un ordinateur chiffré et une liste de noms. Pendant trois ans, il identifie, évalue, approche discrètement les cinq hommes qui deviendront les cofondateurs de la Chernaya Zvezda. Le 17 novembre 2021, il réunit les six dans la chambre 412 de l'hôtel Çırağan Palace à Istanbul — réunion de seize heures, zéro procès-verbal. Il pose sa vision : une organisation qui opère dans l'espace légal, dotée d'outils parallèles, construite pour durer des décennies.</p>
+      <p class="d-body-text">Los Santos est choisie après trois mois d'analyse comparative. Trop grande pour être visible. Trop instable pour manquer de failles. Le 12 janvier 2024, ZSG est officiellement enregistrée. Kozlov en est le PDG officiel — visage public, costume impeccable, discours calibré. Derrière cette façade, il coordonne l'ensemble de la structure sans jamais apparaître dans aucune opération sensible.</p>
+
+      <div class="d-section-head">Psychologie & Traits de Caractère</div>
+      <p class="d-body-text">Kozlov ne crie jamais. Il n'a pas besoin de menacer. Sa force vient de sa capacité à anticiper les décisions des autres avant qu'ils les aient elles-mêmes formulées. Il est l'homme qui a toujours un coup d'avance — pas par intuition, mais par méthode. Il lit les gens comme des dossiers, identifie leurs failles, leurs ambitions, leurs peurs, et stocke cette connaissance pour le moment où elle sera utile.</p>
+      <p class="d-body-text">Il éprouve peu de loyauté sentimentale — ce qui le lie aux cinq autres membres du Cercle Interne, c'est une interdépendance construite sur l'intérêt mutuel. Il respecte ceux qui exécutent bien, méprise discrètement ceux qui doutent, et garde pour lui la septième loi dont lui seul connaît la teneur.</p>
+
+      <div class="divider"></div>
+      <div class="section-label-sm">Objectifs Personnels</div>
+      <div class="objectives-grid">
+        <div class="obj-item"><span class="obj-num">01</span>Bâtir un empire légal si solide qu'aucune institution ne pourra jamais l'atteindre.</div>
+        <div class="obj-item"><span class="obj-num">02</span>S'asseoir un jour à la même table que ceux qui font les lois — non pour les respecter, mais pour les écrire.</div>
+        <div class="obj-item"><span class="obj-num">03</span>Décrocher un contrat gouvernemental majeur avec la municipalité de Los Santos d'ici la fin de l'année.</div>
+        <div class="obj-item"><span class="obj-num">04</span>Lancer la structure de blanchiment immobilier (SCI opaque) en coordination avec Tarasov.</div>
+        <div class="obj-item"><span class="obj-num">05</span>Activer les premiers leviers politiques formalisés via le réseau d'Adov.</div>
+        <div class="obj-item"><span class="obj-num">06</span>Compléter la base de données renseignement pour atteindre 500 individus ciblés.</div>
+        <div class="obj-item"><span class="obj-num">07</span>Faire de ZSG une marque institutionnelle incontournable de Los Santos dans les 12 prochains mois.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ VOLKOV ══ -->
+  <div class="dossier" id="d-volkov">
+    <div class="dossier-hero">
+      <button class="back-btn" onclick="showIndex()">← Retour index</button>
+      <div class="dossier-id">ID-002 · SOVIETNIK · TIER-II · CHERNAYA ZVEZDA</div>
+      <h1 class="dossier-name">Ivar Volkov</h1>
+      <div class="dossier-role">◆ Sovietnik — Conseiller & Renseignement</div>
+      <div class="dossier-tagline">« L'Ombre »</div>
+      <div class="dossier-tags">
+        <span class="d-tag">Discret</span>
+        <span class="d-tag">Intuitif</span>
+        <span class="d-tag">Analytique</span>
+        <span class="d-tag">Paranoïaque méthodique</span>
+      </div>
+      <table class="id-table">
+        <tr><td>Né le</td><td>1979 — Saint-Pétersbourg, Russie</td></tr>
+        <tr><td>Formation</td><td>Militaire — Spécialisation renseignement électronique</td></tr>
+        <tr><td>Ancien poste</td><td>GRU — Surveillance électronique et infiltration de réseaux (2003–2015)</td></tr>
+        <tr><td>Identités connues</td><td>Trois (au minimum) — Aucun casier dans aucun État</td></tr>
+        <tr><td>Couverture</td><td>Analyste en sécurité informatique — Consultant privé</td></tr>
+        <tr><td>Rôle ZSG</td><td>Responsable systèmes de surveillance — Contrats techniques</td></tr>
+        <tr><td>Rôle Zvezda</td><td>Sovietnik — Renseignement, surveillance, réseau d'informateurs</td></tr>
+      </table>
+    </div>
+    <div class="dossier-body">
+      <div class="divider"></div>
+      <div class="section-label-sm">Background</div>
+
+      <div class="d-section-head">Origines & Service au GRU</div>
+      <p class="d-body-text">Ivar Volkov naît en 1979 à Saint-Pétersbourg dans un milieu militaire. Sa carrière suit la voie naturelle : engagement, distinction dans des spécialités techniques, recrutement par le GRU en 2003 après une montée en grade prometteuse. Pendant dix ans, il travaille dans des opérations qui n'ont officiellement jamais eu lieu — surveillance électronique, infiltration de réseaux étrangers, collecte passive de renseignement dans des zones où la présence russe n'est pas censée exister.</p>
+      <p class="d-body-text">Il devient expert dans un domaine particulier : l'architecture de la surveillance discrète. Non pas espionner frontalement, mais créer des conditions dans lesquelles l'information vient naturellement à soi — des systèmes, des habitudes, des environnements dans lesquels on est présent sans jamais être identifiable comme source de collecte. C'est une compétence rare, qui prend des années à maîtriser, et qui fait de lui un actif irremplaçable.</p>
+
+      <div class="d-section-head">La Trahison & La Disparition</div>
+      <p class="d-body-text">En 2015, son unité est sacrifiée dans un revers politique interne. Des collègues sont arrêtés, accusés d'avoir vendu des informations à des puissances étrangères — une accusation probablement fabriquée, ou du moins arrangeante pour ceux qui avaient besoin de boucs émissaires. Volkov survit grâce à une couverture impeccable et à des réflexes acquis dans des situations de vie ou de mort. Il disparaît.</p>
+      <p class="d-body-text">Pendant plusieurs années, il tisse sa survie dans les circuits souterrains européens. Prague, Vienne, parfois Amsterdam. Il travaille pour divers services de renseignement privé, apprend à exister dans les espaces entre les États — ces zones grises où l'on peut vivre, opérer, accumuler des ressources sans appartenir à aucun système.</p>
+
+      <div class="d-quote"><p>Ce que je construis ne s'efface pas. Les hommes partent. Les dossiers restent.</p></div>
+
+      <div class="d-section-head">Rôle dans la Zvezda</div>
+      <p class="d-body-text">Volkov est l'oreille de l'organisation. Il a conçu et déployé un système de surveillance discret dans plusieurs établissements partenaires de ZSG — légalement justifié dans le cadre des contrats de sécurité, mais servant en réalité à alimenter une base de données de renseignement sur des centaines de personnes influentes de Los Santos. Ses rapports sont réputés pour leur précision : il voit les problèmes trois semaines avant qu'ils surviennent.</p>
+      <p class="d-body-text">Il est également le créateur du Zvezdny Yazyk — le système de codes de communication interne de la Zvezda, inspiré des protocoles du GRU. Un vocabulaire codifié, des formulations anodines au sens établi en amont, révisé tous les trois mois pour maintenir son intégrité. Ce système a une double fonction : opérationnelle bien sûr, mais aussi identitaire.</p>
+
+      <div class="d-section-head">Psychologie & Traits de Caractère</div>
+      <p class="d-body-text">Volkov est l'homme le plus difficile à lire dans le Cercle Interne. Il parle peu, observe beaucoup, et ne tire jamais de conclusion avant d'avoir accumulé suffisamment de données. Sa paranoïa n'est pas une névrose — c'est une méthode. Il ne fait jamais confiance par défaut, vérifie systématiquement, et maintient des protocoles de sécurité que les autres trouvent parfois excessifs.</p>
+      <p class="d-body-text">Il a été trahi une fois par une structure à laquelle il avait consacré dix ans. Cette trahison a produit non pas de la rancœur, mais une conviction froide : aucune loyauté institutionnelle ne survit à un intérêt politique contraire. La seule sécurité durable, c'est l'information.</p>
+
+      <div class="divider"></div>
+      <div class="section-label-sm">Objectifs Personnels</div>
+      <div class="objectives-grid">
+        <div class="obj-item"><span class="obj-num">01</span>Construire le réseau d'informateurs le plus étendu de Los Santos — visant 500 individus documentés.</div>
+        <div class="obj-item"><span class="obj-num">02</span>Savoir ce que savent les puissants avant qu'ils le réalisent eux-mêmes.</div>
+        <div class="obj-item"><span class="obj-num">03</span>Anticiper les mouvements des forces de l'ordre avec suffisamment d'avance pour protéger les opérations.</div>
+        <div class="obj-item"><span class="obj-num">04</span>Pénétrer au moins un informateur dans les structures judiciaires de la ville.</div>
+        <div class="obj-item"><span class="obj-num">05</span>Maintenir le Zvezdny Yazyk intègre — aucune fuite de codification vers l'extérieur.</div>
+        <div class="obj-item"><span class="obj-num">06</span>Établir un dossier compromettant sur au moins deux personnalités institutionnelles supplémentaires.</div>
+        <div class="obj-item"><span class="obj-num">07</span>Rester introuvable — maintenir ses identités de couverture à jour et inattaquables.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ MAKAROV ══ -->
+  <div class="dossier" id="d-makarov">
+    <div class="dossier-hero">
+      <button class="back-btn" onclick="showIndex()">← Retour index</button>
+      <div class="dossier-id">ID-003 · BRIGADIR · TIER-II · CHERNAYA ZVEZDA</div>
+      <h1 class="dossier-name">Youri Makarov</h1>
+      <div class="dossier-role">◉ Brigadir — Chef Opérationnel</div>
+      <div class="dossier-tagline">« La Machine »</div>
+      <div class="dossier-tags">
+        <span class="d-tag">Méthodique</span>
+        <span class="d-tag">Froid</span>
+        <span class="d-tag">Pragmatique</span>
+        <span class="d-tag">Loyal logistique</span>
+      </div>
+      <table class="id-table">
+        <tr><td>Né vers</td><td>1985 — Russie (localisation exacte non documentée)</td></tr>
+        <tr><td>Formation</td><td>Forces spéciales — 7 ans de service actif</td></tr>
+        <tr><td>Reconversion</td><td>Conseil en sécurité corporate — Hong Kong (2015–2021)</td></tr>
+        <tr><td>Couverture légale</td><td>Directeur Opérationnel — Zvezda Security Group</td></tr>
+        <tr><td>Rôle ZSG</td><td>Responsable logistique officiel — coordination des équipes terrain</td></tr>
+        <tr><td>Rôle Zvezda</td><td>Brigadir — Chef opérationnel, planification, coordination Sandy Shores</td></tr>
+      </table>
+    </div>
+    <div class="dossier-body">
+      <div class="divider"></div>
+      <div class="section-label-sm">Background</div>
+
+      <div class="d-section-head">Origines & Formation Militaire</div>
+      <p class="d-body-text">Youri Makarov est le produit d'un système militaire qui fabrique des hommes capables d'exécuter l'impossible dans des conditions impossibles. Sept ans dans les forces spéciales russes — un service dont les détails précis ne figurent dans aucun dossier consultable. Il en ressort avec une discipline de fer, une allergie à l'improvisation, et la conviction profonde qu'une opération bien planifiée ne peut pas échouer. Seuls les hommes qui échouent à planifier échouent.</p>
+      <p class="d-body-text">Sa reconversion dans le conseil en sécurité corporate à Hong Kong entre 2015 et 2021 lui apprend autre chose : comment les structures trop visibles s'effondrent. Il observe des entreprises prospères disparaître en quarante-huit heures, des fortunes s'évaporer, des réseaux bâtis sur des années se défaire à la première secousse. Il tire une leçon simple et définitive : il faut être le courant sous la vague, pas la vague.</p>
+
+      <div class="d-section-head">Construction de la Zvezda</div>
+      <p class="d-body-text">Identifié et recruté par Kozlov via Karpov, Makarov rejoint le projet avant le Pacte d'Istanbul. Lors de la réunion fondatrice, c'est lui qui insiste sur la nécessité de protocoles de sécurité stricts dès le départ — une position qui en dit long sur sa méthode : les règles d'abord, l'action ensuite.</p>
+      <p class="d-body-text">À Los Santos, sa mission de reconnaissance porte sur les dynamiques criminelles locales : qui contrôle quoi, quelles alliances sont fragiles, quels espaces sont libres d'occupation. Il produit une analyse criminologique qui devient l'un des chapitres les plus précieux du document interne de 340 pages.</p>
+
+      <div class="d-quote"><p>Ne jamais agir avant de comprendre. Un chirurgien qui opère sans avoir lu le dossier tue son patient. Nous avions passé dix-huit mois à lire le dossier de cette ville. Nous savions exactement où couper.</p></div>
+
+      <div class="d-section-head">Fonctions Opérationnelles</div>
+      <p class="d-body-text">En tant que Directeur Opérationnel de ZSG, Makarov coordonne tout ce qui ne figure dans aucun registre. Il planifie les opérations de la Zvezda avec la rigueur d'un militaire et la créativité d'un entrepreneur. Chaque mission, chaque déplacement, chaque présence terrain passe par lui — il structure, anticipe les variables, prévoit les plans de secours.</p>
+      <p class="d-body-text">Il co-pilote le projet Sandy Shores avec Tarasov — normaliser la présence ZSG à l'aéroport via des contrats de transport légaux, rendre cette présence banale avant qu'elle devienne opérationnellement utile. Karpov est son bras armé sur le terrain — et le seul qu'il parvient à recadrer sans incident.</p>
+
+      <div class="d-section-head">Psychologie & Traits de Caractère</div>
+      <p class="d-body-text">Makarov n'improvise jamais — et il ne tolère pas que les autres le fassent. Cette intolérance à l'aléatoire est sa principale source de friction dans le groupe, notamment avec Karpov dont l'impulsivité lui coûte régulièrement de l'énergie. Sa loyauté envers la Zvezda est totale — non par sentiment, mais parce que sa conception du monde exige qu'un homme choisisse un camp et y tienne.</p>
+      <p class="d-body-text">Il est, avec Kozlov, l'homme le plus difficile à manipuler dans la structure. Il ne réagit pas aux flatteries, aux provocations, ni aux arguments émotionnels. Il évalue, décide, exécute.</p>
+
+      <div class="divider"></div>
+      <div class="section-label-sm">Objectifs Personnels</div>
+      <div class="objectives-grid">
+        <div class="obj-item"><span class="obj-num">01</span>Prouver qu'une opération bien planifiée ne peut pas échouer — bâtir un track record irréprochable.</div>
+        <div class="obj-item"><span class="obj-num">02</span>Construire une structure logistique qui survive à ses membres — une machine indépendante des hommes.</div>
+        <div class="obj-item"><span class="obj-num">03</span>Normaliser définitivement la présence ZSG à Sandy Shores pour en faire un point d'accès banalisé.</div>
+        <div class="obj-item"><span class="obj-num">04</span>Décrocher plusieurs contrats événementiels dans les clubs du district.</div>
+        <div class="obj-item"><span class="obj-num">05</span>Mettre au point un protocole de neutralisation des menaces sans trace remontant à la Zvezda.</div>
+        <div class="obj-item"><span class="obj-num">06</span>Former et stabiliser Karpov pour en faire un actif prévisible sur le terrain.</div>
+        <div class="obj-item"><span class="obj-num">07</span>Anticiper les mouvements des organisations concurrentes à partir de l'analyse de Volkov.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ TARASOV ══ -->
+  <div class="dossier" id="d-tarasov">
+    <div class="dossier-hero">
+      <button class="back-btn" onclick="showIndex()">← Retour index</button>
+      <div class="dossier-id">ID-004 · FINANSIST · TIER-II · CHERNAYA ZVEZDA</div>
+      <h1 class="dossier-name">Oleg Tarasov</h1>
+      <div class="dossier-role">◐ Finansist — Directeur Financier</div>
+      <div class="dossier-tagline">« L'Architecte Financier »</div>
+      <div class="dossier-tags">
+        <span class="d-tag">Calculateur</span>
+        <span class="d-tag">Cupide maîtrisé</span>
+        <span class="d-tag">Créatif</span>
+        <span class="d-tag">Discret obsessionnel</span>
+      </div>
+      <table class="id-table">
+        <tr><td>Né vers</td><td>1978 — Russie (famille d'économistes soviétiques reconvertis)</td></tr>
+        <tr><td>Formation</td><td>Finance — Saint-Pétersbourg</td></tr>
+        <tr><td>Expérience</td><td>5 ans en banque offshore avant de rejoindre Kozlov</td></tr>
+        <tr><td>Réseau offshore</td><td>Dubaï, Chypre, Îles Caïmans (actif 2015–2021)</td></tr>
+        <tr><td>Couverture</td><td>Directeur Général Finance — Zvezda Security Group</td></tr>
+        <tr><td>Rôle Zvezda</td><td>Finansist — Architecture financière, blanchiment, structures offshore</td></tr>
+        <tr><td>Structures actives</td><td>4 entités légales : ZSG, restauration, galerie d'art, location véhicules</td></tr>
+      </table>
+    </div>
+    <div class="dossier-body">
+      <div class="divider"></div>
+      <div class="section-label-sm">Background</div>
+
+      <div class="d-section-head">Origines & Formation</div>
+      <p class="d-body-text">Oleg Tarasov est fils d'un économiste soviétique reconverti dans le conseil privé après 1991 — un homme qui a su transformer la chute d'un système en opportunité personnelle. Ce pragmatisme cynique, Oleg l'a hérité comme d'autres héritent d'une foi. Il est formé dès l'enfance à penser en flux de capitaux, en structures d'optimisation, en arbitrages géographiques. Les frontières sont des variables dans ses équations, pas des réalités politiques.</p>
+      <p class="d-body-text">Diplômé en finance à Saint-Pétersbourg, il passe cinq ans dans une banque offshore avant de développer ses propres structures. Dubaï, Chypre, les Îles Caïmans. Entre 2015 et 2021, il gère plusieurs centaines de millions de dollars de capitaux gris pour des clients dont il tait les noms. Il ne vole pas. Il réalloue.</p>
+
+      <div class="d-section-head">La Rencontre avec Kozlov</div>
+      <p class="d-body-text">C'est en 2009, lors d'un séminaire d'arbitrage à Genève, que Tarasov rencontre Kozlov. La reconnaissance est immédiate : deux prédateurs qui identifient un pair. Kozlov voit en lui l'architecte financier qu'il lui manque. Tarasov voit en Kozlov le visage légal qui rend tout possible. Leur association est fonctionnelle avant d'être affective.</p>
+      <p class="d-body-text">C'est Tarasov qui organise logistiquement la réunion d'Istanbul en 2021. Il arrive à la chambre 412 avec une analyse de rentabilité court-terme de l'organisation projetée — une contribution que Kozlov reçoit avec le respect qu'il accorde aux gens qui pensent avant d'agir.</p>
+
+      <div class="d-quote"><p>Le blanchiment, c'est une science. Les chiffres ne mentent jamais — et je sais exactement quand les faire mentir.</p></div>
+
+      <div class="d-section-head">L'Architecture Financière</div>
+      <p class="d-body-text">Tarasov a construit autour de ZSG une architecture de quatre entités légales : la société de sécurité elle-même, un restaurant, une galerie d'art contemporain, et une société de location de véhicules. Chaque entité est profitablement déficitaire de manière crédible — ce qui permet de justifier des injections de capital dont l'origine réelle est opaque. Les flux croisent, les facturations se chevauchent, les sources se diluent.</p>
+      <p class="d-body-text">Sa méthode repose sur un principe simple : la frontière entre optimisation fiscale agressive et blanchiment déguisé est exactement là où il a choisi de s'installer. Pas au-delà — jamais de l'autre côté au point d'être indéfendable. Dans la zone grise, où les juristes se disputent et où les enquêteurs ont besoin d'années pour constituer un dossier.</p>
+
+      <div class="d-section-head">Psychologie & Traits de Caractère</div>
+      <p class="d-body-text">Tarasov est le membre le plus solitaire du Cercle Interne au sens affectif du terme. Il ne cherche pas à créer de liens, ne cherche pas à être aimé, et maintient avec les autres une cordialité professionnelle parfaite qui ne laisse passer aucune chaleur réelle. Son moteur est simple, presque brutal : l'accumulation. Pas pour le prestige, pas pour le pouvoir — pour l'indépendance totale.</p>
+      <p class="d-body-text">Sa cupidité est maîtrisée — il ne prend jamais de risque court-terme pour un gain immédiat. Il pense en décennies. La seule chose qui pourrait le rendre dangereux pour la Zvezda, c'est le jour où son accumulation personnelle deviendra suffisante pour qu'il n'ait plus besoin du groupe. Kozlov le sait. Tarasov sait que Kozlov le sait.</p>
+
+      <div class="divider"></div>
+      <div class="section-label-sm">Objectifs Personnels</div>
+      <div class="objectives-grid">
+        <div class="obj-item"><span class="obj-num">01</span>Accumuler assez de capital propre pour ne plus jamais dépendre de personne.</div>
+        <div class="obj-item"><span class="obj-num">02</span>Racheter une banque — pas pour la diriger, mais pour comprendre à quel point le système est facile à manipuler de l'intérieur.</div>
+        <div class="obj-item"><span class="obj-num">03</span>Lancer la 5ème structure légale dans le secteur immobilier et l'intégrer à l'architecture.</div>
+        <div class="obj-item"><span class="obj-num">04</span>Connecter les structures offshore de la Zvezda à un réseau via Dubaï — ses anciens contacts.</div>
+        <div class="obj-item"><span class="obj-num">05</span>Atteindre un volume mensuel permettant de financer des opérations d'envergure sans traces.</div>
+        <div class="obj-item"><span class="obj-num">06</span>Mettre en place un système de facturation croisée étanche à tout audit fiscal standard.</div>
+        <div class="obj-item"><span class="obj-num">07</span>Recruter un comptable de confiance au niveau Tier III pour déléguer la gestion courante.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ KARPOV ══ -->
+  <div class="dossier" id="d-karpov">
+    <div class="dossier-hero">
+      <button class="back-btn" onclick="showIndex()">← Retour index</button>
+      <div class="dossier-id">ID-005 · BOYEVIK · TIER-II · CHERNAYA ZVEZDA</div>
+      <h1 class="dossier-name">Kirill Karpov</h1>
+      <div class="dossier-role">⬡ Boyevik — Agent de Terrain</div>
+      <div class="dossier-tagline">« Le Bouclier »</div>
+      <div class="dossier-tags">
+        <span class="d-tag">Impulsif</span>
+        <span class="d-tag">Téméraire</span>
+        <span class="d-tag">Charismatique</span>
+        <span class="d-tag">Féroce terrain</span>
+      </div>
+      <table class="id-table">
+        <tr><td>Né le</td><td>1990 — Moscou, Russie</td></tr>
+        <tr><td>Formation</td><td>Boxe professionnelle (carrière interrompue par blessure)</td></tr>
+        <tr><td>Reconversion</td><td>Agent pour organisations slaviennes — escorte, protection, neutralisation</td></tr>
+        <tr><td>Parcours</td><td>Europe de l'Est — missions pour employeurs dont il tait les noms</td></tr>
+        <tr><td>Entrée dans la Zvezda</td><td>Via Makarov, 2021</td></tr>
+        <tr><td>Couverture</td><td>Agent de sécurité senior — Zvezda Security Group</td></tr>
+        <tr><td>Rôle Zvezda</td><td>Boyevik — Terrain, protection rapprochée, milieux nocturnes</td></tr>
+      </table>
+    </div>
+    <div class="dossier-body">
+      <div class="divider"></div>
+      <div class="section-label-sm">Background</div>
+
+      <div class="d-section-head">Origines & Boxe</div>
+      <p class="d-body-text">Kirill Karpov naît en 1990 à Moscou dans un milieu modeste. La boxe lui offre ce que son environnement ne pouvait pas : une direction, une structure, une promesse. Il monte rapidement dans les classements amateurs, passe professionnel, et développe une réputation de combattant qui ne recule jamais — même quand reculer serait la décision intelligente. C'est cette qualité-là, précisément, qui l'empêchera d'aller plus loin dans le sport.</p>
+      <p class="d-body-text">Une blessure met fin à sa carrière avant qu'elle atteigne son plein potentiel. La sortie est brutale. Karpov se retrouve à vingt-cinq ans avec un corps entraîné pour le combat, sans ring, et avec un réseau de contacts dans des milieux que la boxe professionnelle de l'Est européen côtoie naturellement. Il fait la transition sans états d'âme.</p>
+
+      <div class="d-section-head">L'Europe de l'Est & la Route vers la Zvezda</div>
+      <p class="d-body-text">Entre 2015 et 2021, Karpov traverse l'Europe de l'Est au service de figures du crime organisé et d'intermédiaires dont la profession exacte reste vague. Il apprend à lire une pièce à son entrée, à évaluer une menace en moins de trois secondes, et à résoudre des situations sans laisser de traces exploitables. Il développe aussi un charisme de surface qui le rend précieux dans les contextes mondains.</p>
+      <p class="d-body-text">Son réseau de contacts l'amène à Makarov, qui l'évalue, le teste pendant plusieurs semaines à son insu, puis lui présente Kozlov. L'entretien est bref. Kozlov pose une seule question : « Qu'est-ce qui t'arrêterait ? » Karpov répond : « Une meilleure offre. » Kozlov sourit pour la première fois depuis le début de la réunion.</p>
+
+      <div class="d-quote"><p>Nous n'avions rien en commun, au départ. Des origines différentes, des méthodes différentes, des cicatrices différentes. Ce qui nous a rassemblés, c'est que nous avions tous, à un moment, été trahis par les structures auxquelles nous avions obéi.</p></div>
+
+      <div class="d-section-head">Rôle dans la Zvezda</div>
+      <p class="d-body-text">Karpov est l'homme de terrain indispensable — celui qui comble le dernier manque de l'équipe : quelqu'un qui n'hésite pas. À Los Santos, sa mission de reconnaissance consiste à s'immerger dans les milieux nocturnes, fréquenter les établissements ciblés, s'imposer progressivement comme une présence rassurante dans les clubs que la Zvezda entend sécuriser.</p>
+      <p class="d-body-text">Il est également le seul point d'entrée viable dans les milieux mondains et privés pour les opérations de renseignement social. Personne ne regarde deux fois un videur charismatique. C'est une couverture naturelle que Volkov exploite intelligemment depuis les coulisses.</p>
+
+      <div class="d-section-head">Psychologie & Traits de Caractère</div>
+      <p class="d-body-text">Karpov est l'élément le moins prévisible du Cercle Interne. Son impulsivité est une arme à double tranchant : elle le rend redoutable sur le terrain, dangereux en réunion. Makarov est le seul à pouvoir le recadrer sans incident — une dynamique que Kozlov entretient délibérément.</p>
+      <p class="d-body-text">Au fond, Karpov veut être respecté plutôt que craint. Son parcours lui a laissé une blessure d'identité qu'il ne formule jamais mais que ses actions trahissent. La Zvezda est, pour lui, la première structure qui lui propose autre chose que l'exécution : une appartenance.</p>
+
+      <div class="divider"></div>
+      <div class="section-label-sm">Objectifs Personnels</div>
+      <div class="objectives-grid">
+        <div class="obj-item"><span class="obj-num">01</span>Être respecté — pas seulement craint.</div>
+        <div class="obj-item"><span class="obj-num">02</span>Montrer qu'un homme de terrain peut devenir plus que ce que son passé lui permet d'espérer.</div>
+        <div class="obj-item"><span class="obj-num">03</span>Gravir les rangs de la Zvezda jusqu'à devenir irremplaçable aux yeux de Kozlov.</div>
+        <div class="obj-item"><span class="obj-num">04</span>Devenir le contact de référence dans tous les clubs et établissements nocturnes de Los Santos.</div>
+        <div class="obj-item"><span class="obj-num">05</span>Construire un réseau de relations mondaines capables d'alimenter le renseignement social de Volkov.</div>
+        <div class="obj-item"><span class="obj-num">06</span>Apprendre à contrôler son impulsivité pour ne pas mettre en danger les opérations de Makarov.</div>
+        <div class="obj-item"><span class="obj-num">07</span>Accéder à des missions de plus grande responsabilité — sortir progressivement du rôle pur de Boyevik.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ ADOV ══ -->
+  <div class="dossier" id="d-adov">
+    <div class="dossier-hero">
+      <button class="back-btn" onclick="showIndex()">← Retour index</button>
+      <div class="dossier-id">ID-006 · BOYEVIK · TIER-II · CHERNAYA ZVEZDA</div>
+      <h1 class="dossier-name">Budimir Adov</h1>
+      <div class="dossier-role">◑ Boyevik — Relations & Infiltration</div>
+      <div class="dossier-tagline">« Le Caméléon »</div>
+      <div class="dossier-tags">
+        <span class="d-tag">Sociable</span>
+        <span class="d-tag">Charmeur</span>
+        <span class="d-tag">Opportuniste</span>
+        <span class="d-tag">Double-jeu polyglotte</span>
+      </div>
+      <table class="id-table">
+        <tr><td>Né vers</td><td>1992 — Balkans (origine serbo-russe)</td></tr>
+        <tr><td>Langues</td><td>5 langues maîtrisées (russe, serbe, anglais, français + une non documentée)</td></tr>
+        <tr><td>Parcours</td><td>Conseiller informel gouvernements balkaniques — Lobbying discret, médias</td></tr>
+        <tr><td>Rupture</td><td>2021 — Purge gouvernementale, perte des protections institutionnelles</td></tr>
+        <tr><td>Couverture</td><td>Consultant en relations institutionnelles — ZSG Events</td></tr>
+        <tr><td>Rôle Zvezda</td><td>Relations, infiltration politique, lobbying, réseau mondain</td></tr>
+      </table>
+    </div>
+    <div class="dossier-body">
+      <div class="divider"></div>
+      <div class="section-label-sm">Background</div>
+
+      <div class="d-section-head">Origines & Formation dans les Balkans</div>
+      <p class="d-body-text">Budimir Adov est né dans une famille serbo-russe des Balkans — cette région du monde où la frontière entre politique, crime organisé et services étrangers n'a jamais vraiment existé. Il grandit dans un environnement où les alliances se font et se défont selon les intérêts du moment, où la fidélité est une ressource stratégique et non une valeur morale, où un homme qui parle plusieurs langues et sait adapter son comportement est infiniment plus puissant que celui qui impose sa présence.</p>
+      <p class="d-body-text">Très jeune, il comprend qu'il possède un don rare : la capacité de devenir ce que les gens ont envie de voir. Pas un acteur — quelque chose de plus subtil. Une adaptation authentique qui lui permet d'entrer dans n'importe quel milieu social sans déclencher les mécanismes de méfiance. À vingt ans, il est déjà conseiller informel pour des politiciens locaux qui ne réalisent pas à quel point il en sait plus sur leur compte qu'eux sur le sien.</p>
+
+      <div class="d-section-head">La Carrière Balkanique</div>
+      <p class="d-body-text">Pendant une décennie, Adov est passé maître dans l'art du lobbying discret, de la création de dettes morales, et de la manipulation des opinions publiques via des réseaux médiatiques qu'il contrôle indirectement. Il ne se présente jamais comme un homme de pouvoir — il se présente comme quelqu'un qui peut vous mettre en contact avec quelqu'un qui connaît quelqu'un.</p>
+      <p class="d-body-text">Il a trois atouts qu'il cultive méthodiquement : un carnet d'adresses qui traverse les frontières et les secteurs, une mémoire précise des dettes et des faveurs accumulées, et une capacité à maintenir des relations avec des gens qui se détestent mutuellement sans que ni l'un ni l'autre ne le sache.</p>
+
+      <div class="d-quote"><p>Je ne mens jamais vraiment. Je crée juste les conditions pour que les gens croient ce qui les arrange.</p></div>
+
+      <div class="d-section-head">La Rupture & L'Entrée dans la Zvezda</div>
+      <p class="d-body-text">En 2021, une purge au sein du gouvernement qu'il soutient le prive de ses protections institutionnelles. Ses alliés tombent ou se retournent. Pour un homme comme Adov, cette situation n'est pas une catastrophe — c'est une variable qu'il avait prévu, en théorie, mais pas aussi vite. Il cherche une nouvelle structure.</p>
+      <p class="d-body-text">Un intermédiaire balkanique le met en contact avec Tarasov. L'introduction est brève, froide, professionnelle. Tarasov le présente à Kozlov. L'entretien est différent : Kozlov ne demande pas ce qu'Adov peut faire — il lui décrit avec précision ce qu'il sait déjà qu'Adov a fait. Cette démonstration de connaissance est le meilleur argument de recrutement possible. Adov accepte.</p>
+
+      <div class="d-section-head">Psychologie & Traits de Caractère</div>
+      <p class="d-body-text">Adov est le plus jeune et, à beaucoup d'égards, le plus dangereux du Cercle Interne — non pas parce qu'il est violent, mais parce qu'il est le plus difficile à appréhender. Son charme est authentique et calculé simultanément. Il n'a aucun scrupule à mentir quand c'est nécessaire, mais préfère ne pas avoir à le faire — les meilleures manipulations sont celles dans lesquelles on dit la vérité, mais pas toute la vérité.</p>
+      <p class="d-body-text">Ce qu'il veut, au fond, c'est devenir l'intermédiaire incontournable entre le gouvernement et le secteur privé — et toucher une commission sur chaque deal qui passe par lui. Pas le pouvoir absolu de Kozlov. Le pouvoir de l'entre-deux.</p>
+
+      <div class="divider"></div>
+      <div class="section-label-sm">Objectifs Personnels</div>
+      <div class="objectives-grid">
+        <div class="obj-item"><span class="obj-num">01</span>Infiltrer les hautes sphères politiques locales de Los Santos dans les 6 prochains mois.</div>
+        <div class="obj-item"><span class="obj-num">02</span>Devenir l'intermédiaire incontournable entre le gouvernement et le secteur privé — et monétiser chaque passage.</div>
+        <div class="obj-item"><span class="obj-num">03</span>Formaliser des liens avec au moins deux élus locaux suffisamment engagés pour constituer des leviers.</div>
+        <div class="obj-item"><span class="obj-num">04</span>Activer le Projet Carnet d'Or : constituer des dossiers compromettants sur des personnalités identifiées.</div>
+        <div class="obj-item"><span class="obj-num">05</span>Obtenir le premier contrat gouvernemental ou diplomatique majeur pour ZSG via son réseau.</div>
+        <div class="obj-item"><span class="obj-num">06</span>Construire un accès indirect à la presse locale pour préparer une future acquisition médiatique.</div>
+        <div class="obj-item"><span class="obj-num">07</span>Maintenir sa couverture impeccable — aucun document ne doit relier ses activités aux intérêts de la Zvezda.</div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /view-member -->
+
+<!-- CLASSIFICATION FOOTER -->
+<div class="classif-banner">
+  <em>Confidentiel</em>
+  <span class="classif-dot"></span>
+  Chernaya Zvezda // Dossier N°001 // Vnutrenniy Krug
+  <span class="classif-dot"></span>
+  <em>Тень защищает звезду</em>
+  <span class="classif-dot"></span>
+  Usage interne uniquement
+</div>
+
+<script>
+/* ── BOOT ── */
+const BOOT_DURATION = 3600;
+
+function runBoot() {
+  const lines = document.querySelectorAll('#boot-log .line');
+  const bar   = document.getElementById('boot-bar');
+  const pct   = document.getElementById('boot-pct');
+  const boot  = document.getElementById('boot');
+
+  lines.forEach(line => {
+    const delay = parseInt(line.dataset.delay) || 0;
+    setTimeout(() => line.classList.add('show'), delay);
+  });
+
+  const start = Date.now();
+  const iv = setInterval(() => {
+    const elapsed  = Date.now() - start;
+    const progress = Math.min(100, Math.round((elapsed / BOOT_DURATION) * 100));
+    bar.style.width = progress + '%';
+    pct.textContent = progress + '%';
+    if (progress >= 100) {
+      clearInterval(iv);
+      setTimeout(() => {
+        boot.classList.add('done');
+        setTimeout(() => boot.remove(), 1100);
+      }, 300);
+    }
+  }, 40);
+}
+
+/* ── NAVIGATION ── */
+function showIndex() {
+  document.getElementById('view-index').style.display = 'block';
+  document.getElementById('view-member').style.display = 'none';
+  document.querySelectorAll('.dossier').forEach(d => d.classList.remove('active'));
+  document.getElementById('nav-index').classList.add('active');
+  scrollTo(0, 0);
+  initReveal();
+}
+
+function showMember(id) {
+  document.getElementById('view-index').style.display = 'none';
+  document.getElementById('view-member').style.display = 'block';
+  document.querySelectorAll('.dossier').forEach(d => d.classList.remove('active'));
+  const target = document.getElementById('d-' + id);
+  if (target) target.classList.add('active');
+  document.getElementById('nav-index').classList.remove('active');
+}
+
+function navTo(id) {
+  scrollTo(0, 0);
+  showMember(id);
+  return false;
+}
+
+/* ── SCROLL REVEAL ── */
+function initReveal() {
+  const els = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 80);
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  els.forEach(el => obs.observe(el));
+}
+
+runBoot();
+setTimeout(initReveal, 3800);
+</script>
+</body>
+</html>
